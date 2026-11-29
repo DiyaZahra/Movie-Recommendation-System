@@ -6,7 +6,19 @@ API_URL = "http://127.0.0.1:8000"
 st.set_page_config(page_title="Movie Recommender", layout="wide")
 st.title("Movie Recommendation System")
 
-query = st.text_input("Search for a movie", placeholder="e.g. Avatar")
+@st.cache_data
+def load_titles():
+    r = requests.get(f"{API_URL}/titles", timeout=30)
+    return r.json()
+
+
+titles = load_titles()
+query = st.selectbox(
+    "Search for a movie",
+    options=titles,
+    index=None,
+    placeholder="Type a movie name...",
+)
 
 
 def show_grid(cards, title_key, poster_key, cols_count=4):
@@ -19,7 +31,7 @@ def show_grid(cards, title_key, poster_key, cols_count=4):
             st.caption(card.get(title_key, ""))
 
 
-if st.button("Search") and query.strip():
+if st.button("Search") and query:
     try:
         r = requests.get(
             f"{API_URL}/movie/search",
